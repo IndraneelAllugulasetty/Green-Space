@@ -1,0 +1,161 @@
+{
+  "type": "FeatureCollection",
+  "name": "ProjectGreen_Open_Public_Land_Layers",
+  "crs": {
+    "type": "name",
+    "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" }
+  },
+  "metadata": {
+    "attribution": "Open public schema combining OpenStreetMap boundaries, data.gov.in LGD codes, and Bhuvan LULC/Soil reference layers (non-ownership public data)",
+    "license": "ODbL / GODL-India compatible sample structure",
+    "generatedAt": "2026-01-20T00:00:00.000Z"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "officialId": "KA-RTC-2026-NID-142-3A",
+        "lgdStateCode": "29",
+        "lgdDistrictCode": "583",
+        "lgdTalukCode": "05598",
+        "lgdVillageCode": "624710",
+        "state": "KARNATAKA",
+        "district": "BANGALORE_RURAL",
+        "taluk": "NELAMANGALA",
+        "hobli": "SOMPURA",
+        "village": "NIDAVANDA",
+        "surveyNumber": "142",
+        "hissa": "3A",
+        "areaAcres": 2.50,
+        "areaHectares": 1.0117,
+        "lulcClass": "Agricultural Land - Crop Land (Kharif + Rabi)",
+        "soilType": "Red Sandy Loam (Alfisols)",
+        "agroClimaticZone": "Eastern Dry Zone (KA-5)",
+        "meanElevationMeters": 892,
+        "watershedCode": "4D3C2a",
+        "datasetSource": "Bhuvan LULC 1:10K + OSM + LGD",
+        "effectiveDate": "2026-01-10T00:00:00.000Z"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [77.2341, 13.2345],
+            [77.2365, 13.2347],
+            [77.2363, 13.2321],
+            [77.2339, 13.2320],
+            [77.2341, 13.2345]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "officialId": "MH-7-12-PUN-HAV-78-1B",
+        "lgdStateCode": "27",
+        "lgdDistrictCode": "490",
+        "lgdTalukCode": "04192",
+        "lgdVillageCode": "556104",
+        "state": "MAHARASHTRA",
+        "district": "PUNE",
+        "taluk": "HAVELI",
+        "hobli": "WAGHOLI",
+        "village": "KESNAND",
+        "surveyNumber": "78",
+        "hissa": "1B",
+        "areaAcres": 1.75,
+        "areaHectares": 0.7082,
+        "lulcClass": "Agricultural Land - Fallow / Rainfed",
+        "soilType": "Medium Black Basaltic Soil (Vertisols)",
+        "agroClimaticZone": "Western Maharashtra Scarcity Zone",
+        "meanElevationMeters": 578,
+        "watershedCode": "4E2B8c",
+        "datasetSource": "Bhuvan LULC + data.gov.in LGD + OSM",
+        "effectiveDate": "2025-12-01T00:00:00.000Z"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [73.9812, 18.5741],
+            [73.9845, 18.5745],
+            [73.9842, 18.5719],
+            [73.9810, 18.5718],
+            [73.9812, 18.5741]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "officialId": "TN-PATTA-2026-KPM-215-2",
+        "lgdStateCode": "33",
+        "lgdDistrictCode": "604",
+        "lgdTalukCode": "05712",
+        "lgdVillageCode": "629418",
+        "state": "TAMIL_NADU",
+        "district": "KANCHEEPURAM",
+        "taluk": "SRIPERUMBUDUR",
+        "village": "ORAGADAM",
+        "surveyNumber": "215",
+        "hissa": "2",
+        "areaAcres": 3.20,
+        "areaHectares": 1.2950,
+        "lulcClass": "Built-Up / Peri-Urban Transition Zone",
+        "soilType": "Alluvial Clay Loam",
+        "agroClimaticZone": "North Eastern Zone (TN-1)",
+        "meanElevationMeters": 48,
+        "watershedCode": "4C1A4b",
+        "datasetSource": "OSM Boundary + data.gov.in LGD + Bhuvan LULC",
+        "effectiveDate": "2026-01-05T00:00:00.000Z"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [79.9410, 12.8310],
+            [79.9442, 12.8315],
+            [79.9438, 12.8288],
+            [79.9408, 12.8285],
+            [79.9410, 12.8310]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "lgdStateCode": "29",
+        "lgdDistrictCode": "583",
+        "lgdTalukCode": "05598",
+        "lgdVillageCode": "624710",
+        "state": "KARNATAKA",
+        "district": "BANGALORE_RURAL",
+        "taluk": "NELAMANGALA",
+        "hobli": "SOMPURA",
+        "village": "NIDAVANDA",
+        "isVillageBoundary": true,
+        "lulcClass": "Mixed Agricultural & Rural Settlement (Village Layer)",
+        "soilType": "Red Sandy Loam / Lateritic",
+        "agroClimaticZone": "Eastern Dry Zone (KA-5)",
+        "meanElevationMeters": 890,
+        "datasetSource": "OSM Village Boundary + data.gov.in LGD",
+        "effectiveDate": "2025-11-01T00:00:00.000Z"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [77.2280, 13.2410],
+            [77.2430, 13.2415],
+            [77.2425, 13.2260],
+            [77.2275, 13.2255],
+            [77.2280, 13.2410]
+          ]
+        ]
+      }
+    }
+  ]
+}

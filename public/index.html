@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Green — Shared Land Data Repository & Versioning System</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-container">
+      <div class="logo-area">
+        <span class="logo-icon">🌿</span>
+        <div>
+          <h1>Project Green</h1>
+          <p class="subtitle">Shared Cadastral Land Repository & Versioning System</p>
+        </div>
+      </div>
+      <div class="system-status-pills">
+        <span id="pill-db" class="status-pill pill-neutral">DB: Connecting...</span>
+        <span id="pill-cache" class="status-pill pill-neutral">Cache: InMemory</span>
+        <span id="pill-queue" class="status-pill pill-neutral">Worker: Idle</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- SEARCH & LOOKUP SECTION -->
+    <section class="card lookup-card">
+      <div class="card-header">
+        <h2>Land Parcel Lookup</h2>
+        <span class="badge badge-info">Multi-User Shared Repository</span>
+      </div>
+      
+      <div class="quick-samples">
+        <span class="quick-label">Quick Test Parcels:</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="app.quickLoad('KA-RTC-2026-NID-142-3A')">
+          Karnataka: Nidavanda Sy 142/3A
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="app.quickLoad('MH-7-12-PUN-HAV-78-1B')">
+          Maharashtra: Kesnand Sy 78/1B
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="app.quickLoad('TN-PATTA-2026-KPM-215-2', 'OPEN_GIS_DATASET')">
+          Open GIS: Oragadam Sy 215/2
+        </button>
+      </div>
+
+      <form id="lookup-form" class="lookup-grid" onsubmit="app.handleLookup(event)">
+        <div class="form-group col-8">
+          <label for="official-id">Official Cadastral / Land Record ID (Optional)</label>
+          <input type="text" id="official-id" placeholder="e.g. KA-RTC-2026-NID-142-3A or ULPIN" />
+        </div>
+
+        <div class="form-group col-4">
+          <label for="input-source-id">Data Source Strategy</label>
+          <select id="input-source-id">
+            <option value="AUTO_OPTION3" selected>Auto (Uploads → Open GIS → Mock)</option>
+            <option value="OPEN_GIS_DATASET">Open Public GIS Datasets</option>
+            <option value="USER_UPLOADED_RECORD">User-Uploaded Records</option>
+            <option value="MOCK_CADASTRAL_SANDBOX">Mock Cadastral Sandbox</option>
+          </select>
+        </div>
+
+        <div class="form-group col-4">
+          <label for="input-state">State *</label>
+          <input type="text" id="input-state" placeholder="e.g. Karnataka" value="Karnataka" required />
+        </div>
+        <div class="form-group col-4">
+          <label for="input-district">District *</label>
+          <input type="text" id="input-district" placeholder="e.g. Bangalore Rural" value="Bangalore Rural" required />
+        </div>
+        <div class="form-group col-4">
+          <label for="input-taluk">Taluk *</label>
+          <input type="text" id="input-taluk" placeholder="e.g. Nelamangala" value="Nelamangala" required />
+        </div>
+
+        <div class="form-group col-4">
+          <label for="input-village">Village *</label>
+          <input type="text" id="input-village" placeholder="e.g. Nidavanda" value="Nidavanda" required />
+        </div>
+        <div class="form-group col-4">
+          <label for="input-survey">Survey Number *</label>
+          <input type="text" id="input-survey" placeholder="e.g. 142" value="142" required />
+        </div>
+        <div class="form-group col-4">
+          <label for="input-hissa">Hissa / Subdivision</label>
+          <input type="text" id="input-hissa" placeholder="e.g. 3A" value="3A" />
+        </div>
+
+        <div class="form-actions col-12">
+          <button type="submit" class="btn btn-primary" id="btn-search">
+            🔍 Check Shared Repository
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- LOADING / SPINNER -->
+    <div id="loading-indicator" class="loading-state hidden">
+      <div class="spinner"></div>
+      <p id="loading-text">Resolving parcel and checking repository cache...</p>
+    </div>
+
+    <!-- ERROR / NOT FOUND ALERT -->
+    <div id="alert-box" class="alert-box hidden"></div>
+
+    <!-- PARCEL DETAIL VIEW -->
+    <section id="parcel-view" class="parcel-view hidden">
+      <!-- FRESHNESS BANNER -->
+      <div id="freshness-banner" class="freshness-banner banner-fresh">
+        <div class="banner-icon" id="banner-icon">✔</div>
+        <div class="banner-content">
+          <div class="banner-title-row">
+            <h3 id="banner-status-text">Verified Record</h3>
+            <span id="badge-version" class="badge badge-version">v1</span>
+            <span id="badge-source-type" class="badge badge-neutral">MOCK_ADAPTER</span>
+          </div>
+          <p id="banner-warning-text" class="banner-warning">Verified with source on recent date.</p>
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-warning btn-sm" id="btn-manual-refresh" onclick="app.triggerManualRefresh()">
+            🔄 Request Source Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN PARCEL METADATA -->
+      <div class="grid-2-col">
+        <!-- LEFT: LAND DETAILS & OWNERSHIP -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Cadastral Land Record</h3>
+            <span id="parcel-id-label" class="code-label">IN-KA:...</span>
+          </div>
+
+          <div class="details-grid">
+            <div class="detail-item">
+              <span class="detail-label">Survey / Hissa</span>
+              <span class="detail-value" id="val-survey">-</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Official ID</span>
+              <span class="detail-value" id="val-official-id">-</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Hierarchy</span>
+              <span class="detail-value" id="val-hierarchy">-</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Extent / Area</span>
+              <span class="detail-value" id="val-area">-</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Classification</span>
+              <span class="detail-value" id="val-classification">-</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Soil Type</span>
+              <span class="detail-value" id="val-soil">-</span>
+            </div>
+          </div>
+
+          <h4 class="section-title">Owners (RTC Record)</h4>
+          <table class="data-table" id="table-owners">
+            <thead>
+              <tr>
+                <th>Owner Name</th>
+                <th>Relationship</th>
+                <th>Khata No.</th>
+                <th>Share</th>
+                <th>Acquisition</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-owners"></tbody>
+          </table>
+
+          <h4 class="section-title">Liabilities & Bank Charges</h4>
+          <div id="liabilities-container">
+            <p class="text-muted">No encumbrances or charges reported.</p>
+          </div>
+
+          <h4 class="section-title">Open GIS Layers & Spatial Boundary</h4>
+          <div id="geometry-preview" class="geometry-preview">
+            <p class="text-muted">No polygon geometry attached.</p>
+          </div>
+          <div id="open-gis-container" class="open-gis-container"></div>
+        </div>
+
+        <!-- RIGHT: PROVENANCE, FRESHNESS & TIMESTAMPS -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Data Provenance & Verification</h3>
+            <span id="val-cache-source" class="badge badge-info">DATABASE</span>
+          </div>
+
+          <ul class="provenance-list">
+            <li>
+              <span class="prov-label">Source Authority:</span>
+              <strong id="val-source-name">-</strong>
+            </li>
+            <li>
+              <span class="prov-label">Official Record Effective Date:</span>
+              <span id="val-effective-date">-</span>
+            </li>
+            <li>
+              <span class="prov-label">First Retrieved Date:</span>
+              <span id="val-retrieved-date">-</span>
+            </li>
+            <li>
+              <span class="prov-label">Last Verified Date:</span>
+              <span id="val-verified-date">-</span>
+            </li>
+            <li>
+              <span class="prov-label">Canonical Content Hash (SHA-256):</span>
+              <code id="val-hash" class="hash-box">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code>
+            </li>
+          </ul>
+
+          <div class="history-section">
+            <div class="history-header">
+              <h4>Version History</h4>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="app.loadHistory()">
+                📜 Inspect All Versions
+              </button>
+            </div>
+            <div id="history-timeline" class="history-timeline">
+              <p class="text-muted">Click "Inspect All Versions" to view historical snapshots.</p>
+            </div>
+          </div>
+
+          <div class="sync-status-section">
+            <h4>Recent Synchronization Attempts</h4>
+            <div id="sync-attempts-list" class="sync-attempts-list">
+              <p class="text-muted">Loading sync status...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPTION 3: USER UPLOAD & OPEN DATASET IMPORT -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Open Datasets &amp; User-Uploaded Records (Option 3)</h2>
+          <p class="text-muted" style="font-size: 0.85rem;">Upload self-reported RTC / 7-12 ownership records (automatically enriched with open GIS layers) or import GeoJSON / CSV datasets.</p>
+        </div>
+        <span id="dataset-summary-badge" class="badge badge-info">Loading datasets...</span>
+      </div>
+
+      <div class="tab-bar">
+        <button type="button" class="btn btn-sm btn-primary" id="tab-btn-upload" onclick="app.switchOption3Tab('upload')">Upload Ownership Record</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="tab-btn-import" onclick="app.switchOption3Tab('import')">Import GeoJSON / CSV Dataset</button>
+      </div>
+
+      <form id="upload-record-form" class="lookup-grid" onsubmit="app.handleRecordUpload(event)">
+        <div class="form-group col-4">
+          <label for="up-official-id">Official / Patta / RTC ID</label>
+          <input type="text" id="up-official-id" placeholder="e.g. TN-PATTA-2026-KPM-215-2" />
+        </div>
+        <div class="form-group col-4">
+          <label for="up-state">State *</label>
+          <input type="text" id="up-state" value="TAMIL_NADU" required />
+        </div>
+        <div class="form-group col-4">
+          <label for="up-district">District *</label>
+          <input type="text" id="up-district" value="KANCHEEPURAM" required />
+        </div>
+        <div class="form-group col-4">
+          <label for="up-taluk">Taluk *</label>
+          <input type="text" id="up-taluk" value="SRIPERUMBUDUR" required />
+        </div>
+        <div class="form-group col-4">
+          <label for="up-village">Village *</label>
+          <input type="text" id="up-village" value="ORAGADAM" required />
+        </div>
+        <div class="form-group col-4">
+          <label for="up-survey">Survey / Hissa *</label>
+          <div style="display:flex; gap:0.5rem;">
+            <input type="text" id="up-survey" value="215" required style="flex:2;" placeholder="Survey" />
+            <input type="text" id="up-hissa" value="2" style="flex:1;" placeholder="Hissa" />
+          </div>
+        </div>
+        <div class="form-group col-4">
+          <label for="up-owner-name">Owner Name *</label>
+          <input type="text" id="up-owner-name" placeholder="e.g. Karthik Subramanian" required />
+        </div>
+        <div class="form-group col-4">
+          <label for="up-khata">Khata / Patta No.</label>
+          <input type="text" id="up-khata" placeholder="e.g. PT-4409" />
+        </div>
+        <div class="form-group col-4">
+          <label for="up-share">Share % &amp; Area (Acres)</label>
+          <div style="display:flex; gap:0.5rem;">
+            <input type="number" step="0.01" id="up-share" value="100" placeholder="Share %" style="flex:1;" />
+            <input type="number" step="0.01" id="up-area" placeholder="Area Acres" style="flex:1;" />
+          </div>
+        </div>
+        <div class="form-actions col-12">
+          <button type="submit" class="btn btn-primary">⬆ Upload &amp; Create Versioned Record</button>
+        </div>
+      </form>
+
+      <form id="import-dataset-form" class="lookup-grid hidden" onsubmit="app.handleDatasetImport(event)">
+        <div class="form-group col-4">
+          <label for="imp-format">Dataset Format</label>
+          <select id="imp-format">
+            <option value="geojson">GeoJSON (FeatureCollection)</option>
+            <option value="csv">CSV (Village Soil / LULC)</option>
+          </select>
+        </div>
+        <div class="form-group col-4">
+          <label for="imp-label">Source Label</label>
+          <input type="text" id="imp-label" value="custom-open-layer" />
+        </div>
+        <div class="form-group col-4">
+          <label for="imp-file">Load From File (Optional)</label>
+          <input type="file" id="imp-file" accept=".geojson,.json,.csv" onchange="app.loadDatasetFile(event)" />
+        </div>
+        <div class="form-group col-12">
+          <label for="imp-payload">Dataset Content (GeoJSON FeatureCollection or CSV)</label>
+          <textarea id="imp-payload" rows="5" placeholder='{"type":"FeatureCollection","features":[...]}'></textarea>
+        </div>
+        <div class="form-actions col-12">
+          <button type="submit" class="btn btn-primary">📥 Import Into Open Dataset Adapter</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Project Green — Decentralized Cadastral Repository Architecture | Compliance with Official Data Provenance Rules</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

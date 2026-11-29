@@ -1,0 +1,5 @@
+state,district,taluk,village,lgd_village_code,lulc_class,soil_type,annual_rainfall_mm,groundwater_status,source_dataset
+KARNATAKA,BANGALORE_RURAL,NELAMANGALA,NIDAVANDA,624710,Agricultural Land - Crop Land,Red Sandy Loam (Alfisols),780,Semi-Critical,data.gov.in / CGWB / Bhuvan
+MAHARASHTRA,PUNE,HAVELI,KESNAND,556104,Agricultural Land - Rainfed,Medium Black Soil (Vertisols),720,Safe,data.gov.in / CGWB / Bhuvan
+TAMIL_NADU,KANCHEEPURAM,SRIPERUMBUDUR,ORAGADAM,629418,Peri-Urban Industrial & Cropland,Alluvial Clay Loam,1150,Safe,data.gov.in / CGWB / Bhuvan
+TELANGANA,RANGAREDDY,SHAMSHABAD,MAMIDPALLY,574211,Agricultural Land - Plantation,Red Chalkas & Loam,810,Over-Exploited,data.gov.in / CGWB / Bhuvan
