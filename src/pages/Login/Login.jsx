@@ -104,7 +104,7 @@ export function Login() {
             >
               <span>🌐</span>
               <span>{activeLanguage?.native || 'English'}</span>
-              <span>▾</span>
+<span>{isLangOpen ? '▴' : ''}</span>
             </button>
             {isLangOpen && (
               <div
