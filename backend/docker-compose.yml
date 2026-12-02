@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: projectgreen-db
+    environment:
+      POSTGRES_DB: projectgreen
+      POSTGRES_USER: projectgreen
+      POSTGRES_PASSWORD: projectgreen
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U projectgreen"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: .
+    container_name: projectgreen-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: projectgreen
+      DB_USERNAME: projectgreen
+      DB_PASSWORD: projectgreen
+      JWT_SECRET: change-this-to-a-secure-random-secret-at-least-256-bits
+      JWT_EXPIRATION: 86400000
+      UPLOAD_DIR: /app/data/uploads
+      GIS_MODE: LOCAL
+      LAND_DATA_MODE: LOCAL
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads:/app/data/uploads
+
+volumes:
+  pgdata:
+  uploads:

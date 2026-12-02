@@ -1,0 +1,80 @@
+spring:
+  application:
+    name: project-green-backend
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:projectgreen}
+    username: ${DB_USERNAME:projectgreen}
+    password: ${DB_PASSWORD:projectgreen}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+# ======================== Project Green Settings ========================
+project-green:
+  upload:
+    storage-dir: ${UPLOAD_DIR:./data/uploads}
+    max-file-size-bytes: 10485760
+    allowed-content-types: image/jpeg,image/png,image/webp
+
+  gis:
+    mode: ${GIS_MODE:LOCAL}
+    base-url: ${GIS_BASE_URL:http://localhost:8081}
+    connect-timeout-ms: 2000
+    read-timeout-ms: 4000
+
+  land-data:
+    mode: ${LAND_DATA_MODE:LOCAL}
+    bhoomi-base-url: ${BHOOMI_BASE_URL:http://localhost:8082/bhoomi}
+    mojini-base-url: ${MOJINI_BASE_URL:http://localhost:8082/mojini}
+    ekhata-base-url: ${EKHATA_BASE_URL:http://localhost:8082/ekhata}
+    connect-timeout-ms: 2000
+    read-timeout-ms: 5000
+
+  security:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
+    jwt-secret: ${JWT_SECRET:project-green-dev-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm}
+    jwt-expiration-ms: ${JWT_EXPIRATION:86400000}
+
+# ======================== Swagger / OpenAPI ========================
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+
+# ======================== Actuator ========================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
