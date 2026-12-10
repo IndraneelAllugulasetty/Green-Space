@@ -4,7 +4,7 @@
 const app = {
   currentParcelId: null,
   currentRecord: null,
-
+  
   async init() {
     await Promise.all([this.fetchHealth(), this.fetchDatasetSummary()]);
     // Auto-poll health every 15 seconds
